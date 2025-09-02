@@ -1,0 +1,2 @@
+/Users/apple/my project/doantotnghiep/android/app/.cxx/Debug/4e5s3y6j/arm64-v8a/CMakeFiles/edit_cache.dir
+/Users/apple/my project/doantotnghiep/android/app/.cxx/Debug/4e5s3y6j/arm64-v8a/CMakeFiles/rebuild_cache.dir
