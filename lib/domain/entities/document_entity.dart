@@ -14,7 +14,7 @@ class DocumentEntity extends Equatable {
   final String userId;
   final double? readingProgress; // tien do doc
   final int? lastReadPage; // Trang đọc cuối cùng (pdf)
-  final double? lastReadPosition; // Vị trí đọc cuối (EPUB)
+  final String? lastReadPosition; // Vị trí đọc cuối (EPUB)
   final DateTime? lastReadTime; // Thời gian đọc cuối cùng
 
   const DocumentEntity({

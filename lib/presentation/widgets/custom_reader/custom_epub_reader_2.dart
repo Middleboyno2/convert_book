@@ -83,6 +83,7 @@ class _CustomEpubReader2State extends State<CustomEpubReader2> {
       rethrow;
     }
   }
+
   Future<void> loadAllContent() async{
     for(var i in chapterFiles){
       final htmlPath = i['path'] ?? '';

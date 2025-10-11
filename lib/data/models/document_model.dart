@@ -48,7 +48,7 @@ class DocumentModel extends DocumentEntity {
       'author': author,
       'readingProgress': readingProgress,
       'lastReadPage': lastReadPage,
-      'lastReadPosition': lastReadPosition,
+      'lastReadPosition': lastReadPosition  ,
       'lastReadTime': lastReadTime?.toIso8601String(),
     };
   }

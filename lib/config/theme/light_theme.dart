@@ -45,12 +45,12 @@ ThemeData lightTheme = ThemeData(
   ),
 
   // Màu card
-  cardColor: Colors.white,
-  cardTheme: CardTheme(
-    color: Colors.grey.shade300,
-    shadowColor: Color(0x33000000),
-    elevation: 2,
-  ),
+  // cardColor: Colors.white,
+  // cardTheme: CardTheme(
+  //   color: Colors.grey.shade300,
+  //   shadowColor: Color(0x33000000),
+  //   elevation: 2,
+  // ),
 
   // Màu button
   buttonTheme: ButtonThemeData(
@@ -87,13 +87,13 @@ ThemeData lightTheme = ThemeData(
     unselectedItemColor: Color(0xFF57636C),
   ),
 
-  // mau tabbar
-  tabBarTheme: const TabBarTheme(
-    indicator: UnderlineTabIndicator(
-      borderSide: BorderSide(
-        color: Color(0xffe2ad6d),
-        width: 2.0,
-      ),
-    ),
-  ),
+  // // mau tabbar
+  // tabBarTheme: const TabBarTheme(
+  //   indicator: UnderlineTabIndicator(
+  //     borderSide: BorderSide(
+  //       color: Color(0xffe2ad6d),
+  //       width: 2.0,
+  //     ),
+  //   ),
+  // ),
 );

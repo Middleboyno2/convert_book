@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:doantotnghiep/core/network/book_server.dart';
 import 'package:doantotnghiep/domain/usecases/document/delete_document_usecase.dart';
 import 'package:doantotnghiep/domain/usecases/document/get_local_document_usecase.dart';
 import 'package:doantotnghiep/domain/usecases/document/is_document_cached_usecase.dart';
@@ -24,6 +25,7 @@ import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'core/network/network_info.dart';
+import 'core/service/local_storage_service.dart';
 import 'data/datasources/local/document_local_datasource.dart';
 import 'data/datasources/remote/auth_remote_datasource.dart';
 import 'data/datasources/remote/chat_remote_datasource.dart';
@@ -92,6 +94,7 @@ Future<void> init() async {
       updateDocumentCategory: sl(),
       updateReadingProgress: sl(),
       updateDocumentCover: sl(),
+      localStorageService: sl(),
     ),
   );
 
@@ -152,6 +155,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => IsDocumentCachedUseCase(sl()));
   sl.registerLazySingleton(() => SaveDocumentLocallyUseCase(sl()));
 
+
   // chat
   sl.registerLazySingleton(() => GetChatRoomsUseCase(sl()));
   sl.registerLazySingleton(() => GetMessagesUseCase(sl()));
@@ -163,6 +167,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => RemoveUserFromChatRoomUseCase(sl()));
   sl.registerLazySingleton(() => SearchChatRoomsUseCase(sl()));
   sl.registerLazySingleton(() => SearchUsersUseCase(sl()));
+
   // Repository
   sl.registerLazySingleton<AuthRepository>(
         () => AuthRepositoryImpl(
@@ -219,7 +224,7 @@ Future<void> init() async {
 
   //! Core
   sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
-
+  sl.registerLazySingleton(() => LocalStorageService());
   //! External
   sl.registerLazySingleton(() => FirebaseAuth.instance);
   sl.registerLazySingleton(() => GoogleSignIn());

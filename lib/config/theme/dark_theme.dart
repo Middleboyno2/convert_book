@@ -39,13 +39,13 @@ ThemeData darkTheme = ThemeData(
     onSurface: Colors.white,
   ),
 
-  // Màu card
-  cardColor: Color(0xFF252525),
-  cardTheme: CardTheme(
-    color: Color(0xFF252525),
-    shadowColor: Color(0x33000000),
-    elevation: 2,
-  ),
+  // // Màu card
+  // cardColor: Color(0xFF252525),
+  // cardTheme: CardTheme(
+  //   color: Color(0xFF252525),
+  //   shadowColor: Color(0x33000000),
+  //   elevation: 2,
+  // ),
 
   // Màu button
   buttonTheme: ButtonThemeData(

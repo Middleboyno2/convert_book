@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:doantotnghiep/presentation/widgets/custom_reader/custom_epub_reader_werbview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:epub_view/epub_view.dart';
@@ -34,16 +35,17 @@ class _DocumentReaderPageState extends State<DocumentReaderPage> {
   // EpubController? _epubController;
   int? _totalPdfPages;
   int _currentPdfPage = 0;
-  bool _isLoading = true;
+
+  bool _isLoading = false;
   DocumentEntity? _document;
   late DocumentBloc _documentBloc;
   // bool isHide = true;
 
   // theo dõi thời gian giữa các lần cập nhật tiến độ
   DateTime? _lastProgressUpdate;
+
   // Khoảng thời gian tối thiểu giữa các lần cập nhật (20 giây)
   final Duration _progressUpdateInterval = Duration(seconds: 20);
-  final LocalStorageService _localStorageService = LocalStorageService();
 
   // Subscription để theo dõi kết nối mạng
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
@@ -81,105 +83,12 @@ class _DocumentReaderPageState extends State<DocumentReaderPage> {
     );
   }
 
-  void _saveReadingProgressSafely() {
-    try {
-      if (_document != null) {
-        double progress = 0.0;
-        int? currentPage;
-        String? currentPosition;
-
-        if (_document!.type == DocumentType.pdf) {
-          // xử lý sau
-        } else if (_document!.type == DocumentType.epub) {
-
-        }
-        // Lưu tiến độ lên Firebase
-        _documentBloc.add(
-          UpdateReadingProgressEvent(
-            id: _document!.id,
-            progress: progress,
-            lastPage: currentPage,
-            lastPosition: currentPosition,
-          ),
-        );
-        _saveReadingProgressToLocal(
-            _document!.id,
-            progress,
-            currentPage,
-            currentPosition
-        );
-
-      }
-    } catch (e) {
-      print('Error in _saveReadingProgressSafely: $e');
-    }
-  }
-
-
-// Phương thức lưu tiến độ vào local storage
-  void _saveReadingProgressToLocal(
-      String documentId,
-      double progress,
-      int? lastPage,
-      String? lastPosition
-      ) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final key = 'reading_progress_$documentId';
-
-      final Map<String, dynamic> progressData = {
-        'progress': progress,
-        'lastPage': lastPage,
-        'lastPosition': lastPosition,
-        'timestamp': DateTime.now(),
-      };
-
-      await prefs.setString(key, progressData.toString());
-      print('Saved reading progress locally: $progress');
-    } catch (e) {
-      print('Error saving reading progress to local: $e');
-    }
-  }
-
-  // Cập nhật tiến độ đọc với giới hạn tần suất
-  void _updateReadingProgress() {
-    final now = DateTime.now();
-
-    // Kiểm tra xem đã đủ thời gian giữa các lần cập nhật chưa
-    if (_lastProgressUpdate != null) {
-      final difference = now.difference(_lastProgressUpdate!);
-      if (difference < _progressUpdateInterval) {
-        return;
-      }
-    }
-    _lastProgressUpdate = now;
-    _saveReadingProgressSafely();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // drawer: _document?.type == DocumentType.epub ? _buildTableOfContentsDrawer() : null,
       body: Center(
         child: Stack(
           children: [
-            AppBar(
-              title: BlocBuilder<DocumentBloc, DocumentState>(
-                builder: (context, state) {
-                  if (state is DocumentLoaded) {
-                    _document = state.document;
-                    return Text(state.document.title);
-                  }
-                  return Text('Đang tải...');
-                },
-              ),
-              actions: [
-                IconButton(
-                  icon: Icon(Icons.info_outline),
-                  onPressed: () => _showDocumentInfo(),
-                ),
-              ],
-            ),
             BlocConsumer<DocumentBloc, DocumentState>(
               listener: (context, state) {
                 if (state is DocumentLoaded) {
@@ -232,32 +141,26 @@ class _DocumentReaderPageState extends State<DocumentReaderPage> {
 
   Widget _buildErrorView(String message) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error_outline, color: Colors.red, size: 48),
-          SizedBox(height: 16),
-          Text(
-            'Không thể tải tài liệu',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 8),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
-          ),
-          SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () {
-              setState(() {
-                _isLoading = true;
-              });
-              _loadDocument();
-            },
-            child: Text('Thử lại'),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, color: Colors.red, size: 48),
+            const SizedBox(height: 16),
+            const Text(
+              'Không thể tải tài liệu',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.grey),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -265,8 +168,6 @@ class _DocumentReaderPageState extends State<DocumentReaderPage> {
   Widget _buildReader(DocumentReaderLoaded state) {
     final document = state.document;
     final file = state.file;
-    int lastReadPage = document.lastReadPage ?? 0;
-    double lastReadPosition = document.lastReadPosition ?? 0.0;
     try {
       print('Đang xây dựng trình đọc cho file: ${file.path}');
 
@@ -279,10 +180,9 @@ class _DocumentReaderPageState extends State<DocumentReaderPage> {
       print('Loại tài liệu: ${document.type}');
       // Sử dụng trình đọc phù hợp dựa trên loại file
       if (document.type == DocumentType.epub) {
-        return CustomEpubReader2(
+        return CustomEpubReaderWebView(
           file: file,
-          lastPosition: lastReadPosition,
-          lastPage: lastReadPage,
+          document: document
         );
       } else {
         return CustomPdfReader(
@@ -291,45 +191,8 @@ class _DocumentReaderPageState extends State<DocumentReaderPage> {
         );
       }
     } catch (e, stackTrace) {
-      print('Lỗi khi xây dựng trình đọc: $e');
-      print('Stack trace: $stackTrace');
       return _buildErrorView('Lỗi khi hiển thị tài liệu: ${e.toString()}');
     }
-  }
-
-  Widget _buildTableOfContentsDrawer() {
-    if (_document?.type != DocumentType.epub) {
-      return Drawer(
-        child: Center(
-          child: Text('Đang tải mục lục...'),
-        ),
-      );
-    }
-
-    return Drawer(
-      child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                'Mục lục',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            Divider(),
-            // Expanded(
-            //   child: EpubViewTableOfContents(
-            //     controller: _epubController!,
-            //   ),
-            // ),
-          ],
-        ),
-      ),
-    );
   }
 
   void _showDocumentInfo() {
@@ -345,12 +208,12 @@ class _DocumentReaderPageState extends State<DocumentReaderPage> {
           children: [
             if (_document!.author != null)
               Text('Tác giả: ${_document!.author}'),
-            SizedBox(height: 8),
-            Text('Ngày tải lên: ${_formatDate(_document!.uploadDate)}'),
-            SizedBox(height: 8),
-            Text('Định dạng: ${_document!.type == DocumentType.pdf ? "PDF" : "EPUB"}'),
-            SizedBox(height: 8),
-            Text('Tiến độ đọc: ${((_document!.readingProgress ?? 0) * 100).toInt()}%'),
+              SizedBox(height: 8),
+              Text('Ngày tải lên: ${_formatDate(_document!.uploadDate)}'),
+              SizedBox(height: 8),
+              Text('Định dạng: ${_document!.type == DocumentType.pdf ? "PDF" : "EPUB"}'),
+              SizedBox(height: 8),
+              Text('Tiến độ đọc: ${((_document!.readingProgress ?? 0) * 100).toInt()}%'),
             if (_document!.lastReadTime != null) ...[
               SizedBox(height: 8),
               Text('Lần đọc cuối: ${_formatDate(_document!.lastReadTime!)}'),

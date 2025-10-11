@@ -22,7 +22,7 @@ class _LibraryPageState extends State<LibraryPage> {
   bool isSearch = false;
   // Thêm biến lưu trữ danh sách tài liệu đã tải xuống
   List<DocumentEntity> _documents = [];
-  bool _isLoading = true;
+  bool _isLoading = false;
   String? _errorMessage;
 
   @override
@@ -35,6 +35,10 @@ class _LibraryPageState extends State<LibraryPage> {
   void _loadBooks() {
     // Gọi BLoC để tải danh sách tài liệu
     context.read<DocumentBloc>().add(GetDocumentsEvent());
+  }
+
+  void _deleteBooks(String id){
+    context.read<DocumentBloc>().add(DeleteDocumentEvent(id));
   }
   void changeSearch() {
     setState(() {
@@ -49,7 +53,7 @@ class _LibraryPageState extends State<LibraryPage> {
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         appBar: AppBar(
-          bottom: PreferredSize(
+            bottom: PreferredSize(
             preferredSize: Size.fromHeight(75), // search 45 + tabbar 30
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -67,8 +71,12 @@ class _LibraryPageState extends State<LibraryPage> {
               icon: Icon(Icons.add),
             ),
             IconButton(
-              onPressed: () {},
-              icon: Icon(Icons.more_vert),
+              onPressed: () {
+                setState(() {
+                  _loadBooks();
+                });
+              },
+              icon: Icon(Icons.refresh),
             ),
           ],
         ),
@@ -91,7 +99,7 @@ class _LibraryPageState extends State<LibraryPage> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(state.message)),
               );
-            } else if (state is DocumentLoading) {
+            } else if (state is DocumentLoadingList) {
               setState(() {
                 _isLoading = true;
               });
@@ -100,16 +108,42 @@ class _LibraryPageState extends State<LibraryPage> {
               context.push('/auth');
             } else if (state is DocumentUploaded) {
               // Tải lại danh sách sau khi tải lên
-              _loadBooks();
+              setState(() {
+                _isLoading = false;
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text("Bạn đã upload thành công. Hãy cập nhật lại danh sách")),
+              );
             } else if (state is DocumentDeleted) {
               // Tải lại danh sách sau khi xóa
-              _loadBooks();
-            } else if (state is DocumentCategoryUpdated ||
-                state is ReadingProgressUpdated ||
-                state is DocumentCoverUpdated) {
-              // Tải lại danh sách sau khi cập nhật
-              _loadBooks();
+              setState(() {
+                _isLoading = false;
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text("Bạn đã xoá thành công. Hãy cập nhật lại danh sách")),
+              );
+            } else if(state is ReadingProgressUpdated){
+              setState(() {
+                _isLoading = false;
+              });
+            } else if(state is DocumentUrlLoaded){
+              setState(() {
+                _isLoading = false;
+              });
+            } else if(state is DocumentDeleted){
+              setState(() {
+                _isLoading = false;
+              });
+            } else if(state is DocumentCategoryUpdated){
+              setState(() {
+                _isLoading = false;
+              });
+            } else if(state is DocumentCoverUpdated){
+              setState(() {
+                _isLoading = false;
+              });
             }
+
           },
           builder: (context, state) {
             // Hiển thị loading nếu đang tải
