@@ -251,18 +251,18 @@ class _BookCardState extends State<BookCard> {
                         SizedBox.shrink(),
                     
                         // Position/index indicator
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            widget.document.lastReadPage != null
-                                ? 'Trang ${widget.document.lastReadPage}'
-                                : 'Trang 0',
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
+                        // Padding(
+                        //   padding: const EdgeInsets.all(8.0),
+                        //   child: Text(
+                        //     widget.document.lastReadPage != null
+                        //         ? 'Trang ${widget.document.lastReadPage}'
+                        //         : 'Trang 0',
+                        //     style: TextStyle(
+                        //       color: Colors.grey,
+                        //       fontSize: 12,
+                        //     ),
+                        //   ),
+                        // ),
                       ],
                     ),
                   )

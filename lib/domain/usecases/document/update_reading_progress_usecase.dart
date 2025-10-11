@@ -1,5 +1,7 @@
 // lib/domain/usecases/update_reading_progress_usecase.dart
 
+import 'dart:ffi';
+
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 

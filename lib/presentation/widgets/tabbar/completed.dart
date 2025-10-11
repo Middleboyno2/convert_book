@@ -11,9 +11,9 @@ class CompletedBook extends StatelessWidget {
   final List<DocumentEntity> documents;
 
   const CompletedBook({
-    Key? key,
+    super.key,
     required this.documents,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

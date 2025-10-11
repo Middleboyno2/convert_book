@@ -1,7 +1,9 @@
 // lib/presentation/bloc/document/document_bloc.dart
 
+import 'package:doantotnghiep/core/service/local_storage_service.dart';
 import 'package:doantotnghiep/domain/entities/user_entity.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import '../../../core/error/failures.dart';
 import '../../../core/usecase/usecase.dart';
@@ -29,6 +31,7 @@ class DocumentBloc extends Bloc<DocumentEvent, DocumentState> {
   final UpdateReadingProgressUseCase updateReadingProgress;
   final UpdateDocumentCoverUseCase updateDocumentCover;
   final AuthBloc authBloc;
+  final LocalStorageService localStorageService;
 
   DocumentBloc({
     required this.getDocuments,
@@ -40,6 +43,7 @@ class DocumentBloc extends Bloc<DocumentEvent, DocumentState> {
     required this.authBloc,
     required this.updateReadingProgress,
     required this.updateDocumentCover,
+    required this.localStorageService,
   }) : super(DocumentInitial()) {
     on<GetDocumentsEvent>(_onGetDocuments);
     on<GetDocumentByIdEvent>(_onGetDocumentById);
@@ -66,7 +70,7 @@ class DocumentBloc extends Bloc<DocumentEvent, DocumentState> {
       GetDocumentsEvent event,
       Emitter<DocumentState> emit,
       ) async {
-    emit(DocumentLoading());
+    emit(DocumentLoadingList());
     final user = await _checkAuthenticationState();
     if (user == null) {
       emit(DocumentAuthenticationRequired());
@@ -242,26 +246,42 @@ class DocumentBloc extends Bloc<DocumentEvent, DocumentState> {
       UpdateReadingProgressEvent event,
       Emitter<DocumentState> emit,
       ) async {
+    // 1. Cập nhật lên Firebase thông qua UseCase
+    // Việc này sẽ chạy ngầm và không ảnh hưởng trực tiếp đến UI ngay lập tức
+    final result = await updateReadingProgress(
+      UpdateReadingProgressParams(
+        id: event.id,
+        progress: event.progress,
+        lastPage: event.lastPage,
+        lastPosition: event.lastPosition.toString(),
+      ),
+    );
+
+    result.fold(
+      (failure) {
+        print('Failure updating reading progress on Firebase: ${_mapFailureToMessage(failure)}');
+      },
+      (document) {
+        emit(ReadingProgressUpdated(document));
+      },
+    );
+
+    // 2. Lưu tiến độ vào Local Storage
+    // Thực hiện việc này song song và không phụ thuộc vào kết quả của việc cập nhật Firebase.
     try {
-      final result = await updateReadingProgress(
-        UpdateReadingProgressParams(
-          id: event.id,
-          progress: event.progress,
-          lastPage: event.lastPage,
-          lastPosition: event.lastPosition,
-        ),
+      await localStorageService.saveReadingProgress(
+        event.id,
+        event.progress,
+        event.lastPage,
+        event.lastPosition,
+        DateTime.now(), // Sử dụng thời gian hiện tại
       );
-      result.fold(
-            (failure) {
-          // Không emit lỗi để tránh gián đoạn UX khi đọc
-          print('Failure updating reading progress: ${_mapFailureToMessage(failure)}');
-        },
-            (document) => emit(ReadingProgressUpdated(document)),
-      );
+      print('Successfully saved reading progress to local storage for document ${event.id}');
     } catch (e) {
-      print('Error updating reading progress: $e');
+      print('Error saving reading progress to local storage: $e');
     }
   }
+
 
   Future<void> _onUpdateDocumentCover(
       UpdateDocumentCoverEvent event,

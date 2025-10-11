@@ -1,3 +1,4 @@
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -136,7 +137,7 @@ class DocumentRemoteDataSourceImpl implements DocumentRemoteDataSource {
         'author': author,
         'readingProgress': 0.0, // Mặc định là 0%
         'lastReadPage': 0,
-        'lastReadPosition': 0,
+        'lastReadPosition': '0',
         'lastReadTime': DateTime.now().toIso8601String(),
       };
 
@@ -260,7 +261,7 @@ class DocumentRemoteDataSourceImpl implements DocumentRemoteDataSource {
       }
 
       // Thêm vị trí đọc cuối nếu có
-      if (lastPosition != null && lastPosition.isNotEmpty) {
+      if (lastPosition != null) {
         print("Updating lastReadPosition to: $lastPosition");
         updatedData['lastReadPosition'] = lastPosition;
       }

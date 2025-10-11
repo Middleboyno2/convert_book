@@ -15,6 +15,8 @@ class DocumentInitial extends DocumentState {}
 
 class DocumentLoading extends DocumentState {}
 
+class DocumentLoadingList extends DocumentState {}
+
 class DocumentsLoaded extends DocumentState {
   final List<DocumentEntity> documents;
   const DocumentsLoaded(this.documents);

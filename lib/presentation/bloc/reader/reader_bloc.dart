@@ -126,9 +126,6 @@ class DocumentReaderBloc extends Bloc<DocumentReaderEvent, DocumentReaderState> 
         file: currentState.file,
         progress: event.progress,
       ));
-
-      // Here you can also save the progress to a local database or Firestore
-      // This is a place where you would implement persistent reading progress
     }
   }
 

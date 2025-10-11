@@ -23,6 +23,7 @@ import 'core/localization/app_localizations.dart';
 import 'core/localization/app_localizations_delegate.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'core/network/book_server.dart';
 import 'firebase_options.dart';
 import 'injection_container.dart' as di;
 
@@ -31,11 +32,9 @@ void main() async {
   // Use the auto-generated options from firebase_options.dart
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // After initialization, set the database URL explicitly
-  // FirebaseDatabase.instance.databaseURL = "https://convertbo-default-rtdb.asia-southeast1.firebasedatabase.app";
-
   // Khởi tạo dependency injection
   await di.init();
+
   // App Check với debug provider (dùng khi dev)
   await FirebaseAppCheck.instance.activate(
     androidProvider: AndroidProvider.debug,
